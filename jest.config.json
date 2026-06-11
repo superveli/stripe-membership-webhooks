@@ -1,0 +1,15 @@
+{
+  "testEnvironment": "node",
+  "testMatch": ["**/*.test.js"],
+  "collectCoverageFrom": [
+    "src/**/*.js",
+    "!src/server.js"
+  ],
+  "coverageThresholds": {
+    "global": {
+      "branches": 70,
+      "functions": 80,
+      "lines": 80
+    }
+  }
+}

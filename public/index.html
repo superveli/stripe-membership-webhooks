@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrailBlaze — Membership Webhook Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 17l4-8 4 4 3-6 4 10"/>
+        <path d="M3 20h18"/>
+      </svg>
+      <span>TrailBlaze</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-tab="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Overview
+      </button>
+      <button class="nav-item" data-tab="webhooks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Webhook Events
+      </button>
+      <button class="nav-item" data-tab="members">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Members
+      </button>
+      <button class="nav-item" data-tab="history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Tier History
+      </button>
+      <button class="nav-item" data-tab="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics Log
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="webhook-status" id="webhookStatus">
+        <span class="status-dot"></span>
+        <span class="status-label">Webhook endpoint active</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="pageTitle">Overview</h1>
+        <p class="page-subtitle" id="pageSubtitle">Stripe membership lifecycle — real-time state</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-refresh" id="refreshBtn" onclick="loadCurrentTab()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Refresh
+        </button>
+        <div class="last-updated" id="lastUpdated">—</div>
+      </div>
+    </header>
+
+    <!-- OVERVIEW TAB -->
+    <div class="tab-content active" id="tab-overview">
+      <div class="metric-grid" id="metricGrid">
+        <div class="metric-card loading"><div class="skeleton"></div></div>
+        <div class="metric-card loading"><div class="skeleton"></div></div>
+        <div class="metric-card loading"><div class="skeleton"></div></div>
+        <div class="metric-card loading"><div class="skeleton"></div></div>
+      </div>
+      <div class="two-col">
+        <section class="card">
+          <div class="card-header">
+            <h2>Recent Membership Changes</h2>
+            <span class="badge badge-blue" id="activityCount">—</span>
+          </div>
+          <div id="recentActivity" class="activity-list"></div>
+        </section>
+        <section class="card">
+          <div class="card-header"><h2>Webhook Processing</h2></div>
+          <div id="webhookSummary" class="stats-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- WEBHOOK EVENTS TAB -->
+    <div class="tab-content" id="tab-webhooks">
+      <div class="filter-bar">
+        <button class="filter-btn active" data-status="">All</button>
+        <button class="filter-btn" data-status="processed">Processed</button>
+        <button class="filter-btn" data-status="failed">Failed</button>
+        <button class="filter-btn" data-status="skipped">Skipped</button>
+      </div>
+      <section class="card no-pad">
+        <table class="data-table" id="webhookTable">
+          <thead><tr>
+            <th>Event ID</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Duration</th>
+            <th>Processed</th>
+          </tr></thead>
+          <tbody id="webhookTableBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- MEMBERS TAB -->
+    <div class="tab-content" id="tab-members">
+      <div class="filter-bar">
+        <button class="filter-btn active" data-tier="">All members</button>
+        <button class="filter-btn" data-tier="premium">Premium</button>
+        <button class="filter-btn" data-tier="free">Free</button>
+        <input class="search-input" id="memberSearch" placeholder="Search by email or name…" />
+      </div>
+      <section class="card no-pad">
+        <table class="data-table" id="memberTable">
+          <thead><tr>
+            <th>Member</th>
+            <th>Tier</th>
+            <th>Subscription Status</th>
+            <th>Renews / Ends</th>
+            <th>Premium Since</th>
+          </tr></thead>
+          <tbody id="memberTableBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div class="tab-content" id="tab-history">
+      <section class="card no-pad">
+        <table class="data-table">
+          <thead><tr>
+            <th>Member</th>
+            <th>Change</th>
+            <th>Reason / Event</th>
+            <th>Date</th>
+          </tr></thead>
+          <tbody id="historyTableBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- ANALYTICS TAB -->
+    <div class="tab-content" id="tab-analytics">
+      <section class="card no-pad">
+        <table class="data-table">
+          <thead><tr>
+            <th>Event</th>
+            <th>Member</th>
+            <th>Properties</th>
+            <th>Status</th>
+            <th>Sent At</th>
+          </tr></thead>
+          <tbody id="analyticsTableBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

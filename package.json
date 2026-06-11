@@ -1,0 +1,26 @@
+{
+  "name": "stripe-membership-webhooks",
+  "version": "1.0.0",
+  "description": "Webhook-driven membership lifecycle management with Stripe",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "jest --coverage",
+    "test:webhooks": "jest src/webhooks --verbose",
+    "stripe:listen": "stripe listen --forward-to localhost:3000/webhooks/stripe"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "stripe": "^14.5.0",
+    "better-sqlite3": "^9.4.3",
+    "dotenv": "^16.3.1",
+    "winston": "^3.11.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2",
+    "supertest": "^6.3.3"
+  }
+}
